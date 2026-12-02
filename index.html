@@ -6,6 +6,7 @@
 <title>Anees Rahman — .NET Developer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -354,7 +355,7 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
         <div class="crow">
           <span>Email</span>
           <div class="copy">
-            <a id="emailText" href="mailto:aneesrahmandev@gmail.com">aneesrahmandev@gmail.com</a>
+            <a id="emailText" href="mailto:aneesrahmandev@gmail.com">aneesrahman0101@gmail.com</a>
             <button type="button" id="copyBtn">Copy</button>
           </div>
         </div>
@@ -530,13 +531,47 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
   // Contact form (opens the visitor's email app) and copy button
   var cform=document.getElementById('cform'), cs=document.getElementById('cstatus');
   var EMAIL=document.getElementById('emailText').textContent.trim();
-  cform.addEventListener('submit',function(e){
-    e.preventDefault();
-    var d=new FormData(cform);
-    var body='Hi, I\u2019m '+d.get('name')+' ('+d.get('email')+').\n\n'+d.get('message');
-    window.location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent('Portfolio message from '+d.get('name'))+'&body='+encodeURIComponent(body);
-    cs.textContent='Opening your email app\u2026';
+ 
+  // Contact form using EmailJS
+  var cform = document.getElementById('cform');
+  var cs = document.getElementById('cstatus');
+  var sendBtn = cform.querySelector('.send');
+
+  var EMAIL = document.getElementById('emailText').textContent.trim();
+
+  // Initialize EmailJS
+  emailjs.init({
+    publicKey: 'jNgJlxjLGXTZ-A9MS'
   });
+
+  cform.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    var originalText = sendBtn.textContent;
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending...';
+    cs.textContent = 'Sending your message...';
+
+    try {
+      await emailjs.sendForm(
+        'service_49ie8ml',
+        'template_4rmag7l',
+        cform
+      );
+
+      cs.textContent = 'Message sent successfully! Thank you for contacting me.';
+      cform.reset();
+
+    } catch (error) {
+      console.error('EmailJS error:', error);
+      cs.textContent = 'Unable to send your message. Please try again.';
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = originalText;
+    }
+  });
+
   document.getElementById('copyBtn').addEventListener('click',function(){
     var b=this;
     function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1800);}
@@ -560,5 +595,6 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
   size();update();
 })();
 </script>
+
 </body>
 </html>
